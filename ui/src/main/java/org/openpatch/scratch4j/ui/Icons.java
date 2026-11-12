@@ -34,10 +34,15 @@ final class Icons {
 
   /** The icon for a file in the tree and on editor tabs. */
   static FontIcon forFile(java.nio.file.Path file) {
-    String name = file.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
     if (java.nio.file.Files.isDirectory(file)) {
       return of("fth-folder");
     }
+    return forFileName(file.getFileName().toString());
+  }
+
+  /** The icon for a file known not to be a folder, by its name: asks the disk nothing. */
+  static FontIcon forFileName(String fileName) {
+    String name = fileName.toLowerCase(java.util.Locale.ROOT);
     if (name.endsWith(".java")) {
       return of("fth-code");
     }

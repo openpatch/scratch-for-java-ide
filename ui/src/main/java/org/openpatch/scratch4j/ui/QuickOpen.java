@@ -1,5 +1,6 @@
 package org.openpatch.scratch4j.ui;
 
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -196,7 +197,11 @@ final class QuickOpen {
 
   /** The popup under the window's title; {@code open} gets the chosen file. */
   static Popup show(Window owner, Path root, List<Path> recent, Consumer<Path> open) {
-    List<Path> files = projectFiles(root);
+    // Filled once the folder is read, away from the FX thread: on a school's
+    // network drive the walk takes a second or more.
+    List<Path> files = new ArrayList<>();
+    // [0]: the files are there; [1]: Enter came before they were
+    boolean[] state = new boolean[2];
     Popup popup = new Popup();
     popup.setAutoHide(true);
     popup.setHideOnEscape(true);
@@ -207,7 +212,7 @@ final class QuickOpen {
     list.setPrefHeight(360);
     list.setFocusTraversable(false);
     list.setCellFactory(v -> new MatchCell());
-    list.setPlaceholder(new Label(I18n.t("quickopen.none")));
+    list.setPlaceholder(new Label(I18n.t("loading.files")));
     VBox box = new VBox(6, field, list);
     box.setPadding(new Insets(8));
     box.setPrefWidth(620);
@@ -225,13 +230,20 @@ final class QuickOpen {
       list.scrollTo(0);
     };
     Runnable choose = () -> {
+      if (!state[0]) {
+        state[1] = true;
+        return;
+      }
       Match chosen = list.getSelectionModel().getSelectedItem();
       if (chosen != null) {
         popup.hide();
         open.accept(chosen.file());
       }
     };
-    field.textProperty().addListener((o, a, b) -> update.run());
+    field.textProperty().addListener((o, a, b) -> {
+      state[1] = false;
+      update.run();
+    });
     field.setOnKeyPressed(e -> {
       int at = list.getSelectionModel().getSelectedIndex();
       if (e.getCode() == KeyCode.DOWN) {
@@ -246,11 +258,27 @@ final class QuickOpen {
       list.scrollTo(Math.max(0, list.getSelectionModel().getSelectedIndex() - 4));
       e.consume();
     });
-    list.setOnMouseClicked(e -> choose.run());
+    list.setOnMouseClicked(e -> {
+      if (state[0]) choose.run();
+    });
     update.run();
     popup.show(owner, owner.getX() + (owner.getWidth() - box.getPrefWidth()) / 2,
         owner.getY() + 70);
     field.requestFocus();
+    Thread walk = new Thread(() -> {
+      List<Path> found = projectFiles(root);
+      Platform.runLater(() -> {
+        files.addAll(found);
+        state[0] = true;
+        list.setPlaceholder(new Label(I18n.t("quickopen.none")));
+        update.run();
+        if (state[1] && popup.isShowing()) {
+          choose.run();
+        }
+      });
+    }, "quick-open");
+    walk.setDaemon(true);
+    walk.start();
     return popup;
   }
 
@@ -267,7 +295,7 @@ final class QuickOpen {
       int nameStart = match.path().lastIndexOf('/') + 1;
       TextFlow name = marked(match, nameStart, match.path().length(), "quick-open-name");
       TextFlow folder = marked(match, 0, Math.max(0, nameStart - 1), "quick-open-folder");
-      HBox row = new HBox(8, Icons.forFile(match.file()), name, folder);
+      HBox row = new HBox(8, Icons.forFileName(match.path()), name, folder);
       row.setAlignment(Pos.CENTER_LEFT);
       setGraphic(row);
     }

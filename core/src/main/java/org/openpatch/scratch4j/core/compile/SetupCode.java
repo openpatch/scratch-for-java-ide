@@ -8,9 +8,7 @@ import com.sun.source.tree.Tree;
 import com.sun.source.tree.VariableTree;
 import com.sun.source.util.JavacTask;
 
-import javax.tools.JavaCompiler;
 import javax.tools.SimpleJavaFileObject;
-import javax.tools.ToolProvider;
 import java.io.IOException;
 import java.net.URI;
 import java.util.List;
@@ -77,12 +75,10 @@ public final class SetupCode {
   }
 
   private static List<? extends CompilationUnitTree> parse(String source) {
-    JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
-    if (compiler == null) {
+    JavacTask task = JavaParse.task(d -> { }, List.of(new Source(source)));
+    if (task == null) {
       return List.of();
     }
-    JavacTask task = (JavacTask) compiler.getTask(null, null, d -> { }, List.of(), null,
-        List.of(new Source(source)));
     try {
       List<CompilationUnitTree> units = new java.util.ArrayList<>();
       task.parse().forEach(units::add);
@@ -95,12 +91,10 @@ public final class SetupCode {
   /** Class name -> its setup code in a normalized form (empty map if unparsable). */
   public static Map<String, String> of(String source) {
     Map<String, String> out = new TreeMap<>();
-    JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
-    if (compiler == null) {
+    JavacTask task = JavaParse.task(d -> { }, List.of(new Source(source)));
+    if (task == null) {
       return out;
     }
-    JavacTask task = (JavacTask) compiler.getTask(null, null, d -> { }, List.of(), null,
-        List.of(new Source(source)));
     try {
       for (CompilationUnitTree unit : task.parse()) {
         for (Tree type : unit.getTypeDecls()) {

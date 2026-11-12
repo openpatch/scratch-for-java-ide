@@ -1,5 +1,6 @@
 package org.openpatch.scratch4j.core.project;
 
+import org.openpatch.scratch4j.core.compile.JavaParse;
 import com.sun.source.tree.ClassTree;
 import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.tree.MethodTree;
@@ -10,7 +11,6 @@ import com.sun.source.util.Trees;
 
 import javax.tools.JavaFileObject;
 import javax.tools.SimpleJavaFileObject;
-import javax.tools.ToolProvider;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -68,8 +68,8 @@ public final class CompactSource {
         return text;
       }
     };
-    JavacTask task = (JavacTask) ToolProvider.getSystemJavaCompiler().getTask(null, null,
-        d -> { }, List.of("-proc:none"), null, List.of(object));
+    JavacTask task = JavaParse.task(d -> { }, List.of(object));
+    if (task == null) throw new IOException("The Java compiler is unavailable");
     CompilationUnitTree unit = task.parse().iterator().next();
     SourcePositions positions = Trees.instance(task).getSourcePositions();
 
@@ -182,8 +182,8 @@ public final class CompactSource {
         return text;
       }
     };
-    JavacTask task = (JavacTask) ToolProvider.getSystemJavaCompiler().getTask(null, null,
-        d -> { }, List.of("-proc:none"), null, List.of(object));
+    JavacTask task = JavaParse.task(d -> { }, List.of(object));
+    if (task == null) return new String[] {text, null};
     try {
       CompilationUnitTree unit = task.parse().iterator().next();
       SourcePositions positions = Trees.instance(task).getSourcePositions();

@@ -1,5 +1,6 @@
 package org.openpatch.scratch4j.core.region;
 
+import org.openpatch.scratch4j.core.compile.JavaParse;
 import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.tree.ExpressionTree;
 import com.sun.source.tree.IdentifierTree;
@@ -13,9 +14,7 @@ import com.sun.source.util.JavacTask;
 import com.sun.source.util.TreeScanner;
 import com.sun.source.util.Trees;
 
-import javax.tools.JavaCompiler;
 import javax.tools.SimpleJavaFileObject;
-import javax.tools.ToolProvider;
 import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
@@ -69,10 +68,8 @@ public final class AssetCalls {
   /** The calls in the class's constructors, in source order. */
   public static List<Call> of(String source) {
     List<Call> out = new ArrayList<>();
-    JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
-    if (compiler == null) return out;
-    JavacTask task = (JavacTask) compiler.getTask(null, null, d -> { }, List.of(), null,
-        List.of(new Source(source)));
+    JavacTask task = JavaParse.task(d -> { }, List.of(new Source(source)));
+    if (task == null) return out;
     try {
       var positions = Trees.instance(task).getSourcePositions();
       for (CompilationUnitTree unit : task.parse()) {

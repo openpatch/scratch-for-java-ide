@@ -1,5 +1,6 @@
 package org.openpatch.scratch4j.core.region;
 
+import org.openpatch.scratch4j.core.compile.JavaParse;
 import com.sun.source.tree.AssignmentTree;
 import com.sun.source.tree.BinaryTree;
 import com.sun.source.tree.BlockTree;
@@ -22,9 +23,7 @@ import com.sun.source.tree.VariableTree;
 import com.sun.source.util.JavacTask;
 import com.sun.source.util.TreeScanner;
 
-import javax.tools.JavaCompiler;
 import javax.tools.SimpleJavaFileObject;
-import javax.tools.ToolProvider;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -54,11 +53,10 @@ public final class SpriteLook {
   private final List<NewClassTree> creations = new ArrayList<>();
 
   SpriteLook(List<String> sources) {
-    JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
-    if (compiler == null) return;
     List<Source> units = new ArrayList<>();
     for (int i = 0; i < sources.size(); i++) units.add(new Source(i, sources.get(i)));
-    JavacTask task = (JavacTask) compiler.getTask(null, null, d -> { }, List.of(), null, units);
+    JavacTask task = JavaParse.task(d -> { }, units);
+    if (task == null) return;
     try {
       for (CompilationUnitTree unit : task.parse()) {
         new TreeScanner<Void, Void>() {

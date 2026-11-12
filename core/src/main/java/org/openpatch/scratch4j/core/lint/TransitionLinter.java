@@ -1,5 +1,6 @@
 package org.openpatch.scratch4j.core.lint;
 
+import org.openpatch.scratch4j.core.compile.JavaParse;
 import com.sun.source.tree.BinaryTree;
 import com.sun.source.tree.BreakTree;
 import com.sun.source.tree.ClassTree;
@@ -29,10 +30,8 @@ import com.sun.source.util.TreePathScanner;
 import com.sun.source.util.TreeScanner;
 import com.sun.source.util.Trees;
 
-import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.SimpleJavaFileObject;
-import javax.tools.ToolProvider;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Path;
@@ -176,9 +175,8 @@ public final class TransitionLinter {
 
   /** Lints one file. */
   public List<Finding> lint(Path file, String source, Facts facts) {
-    JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
-    JavacTask task = (JavacTask) compiler.getTask(null, null, d -> { },
-        List.of("-proc:none"), null, List.of(new SourceObject(file, source)));
+    JavacTask task = JavaParse.task(d -> { }, List.of(new SourceObject(file, source)));
+    if (task == null) return List.of();
     Iterable<? extends CompilationUnitTree> units;
     try {
       units = task.parse();

@@ -1,5 +1,6 @@
 package org.openpatch.scratch4j.core.lint;
 
+import org.openpatch.scratch4j.core.compile.JavaParse;
 import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.tree.ExpressionTree;
 import com.sun.source.tree.IdentifierTree;
@@ -12,10 +13,8 @@ import com.sun.source.util.TreeScanner;
 import com.sun.source.util.Trees;
 import org.openpatch.scratch4j.core.assets.BuiltinAssetIndex;
 
-import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.SimpleJavaFileObject;
-import javax.tools.ToolProvider;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
@@ -59,9 +58,8 @@ public final class AssetLinter {
 
   /** Lints one source file of the project rooted at {@code projectRoot}. */
   public List<Finding> lint(Path projectRoot, Path file, String source) {
-    JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
-    JavacTask task = (JavacTask) compiler.getTask(null, null, null,
-        List.of(), null, List.of(new SourceObject(file, source)));
+    JavacTask task = JavaParse.task(null, List.of(new SourceObject(file, source)));
+    if (task == null) return List.of();
     Iterable<? extends CompilationUnitTree> units;
     try {
       units = task.parse();

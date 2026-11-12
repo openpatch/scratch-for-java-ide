@@ -1,5 +1,6 @@
 package org.openpatch.scratch4j.core.region;
 
+import org.openpatch.scratch4j.core.compile.JavaParse;
 import com.sun.source.tree.*;
 import com.sun.source.util.JavacTask;
 import com.sun.source.util.Trees;
@@ -30,15 +31,14 @@ final class JavaFragment {
   static List<Statement> statements(String body, boolean fields) {
     String prefix = fields ? "class Fragment {\n" : "class Fragment { void setup() {\n";
     String source = prefix + body + (fields ? "\n}" : "\n}}");
-    JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
     DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
     JavaFileObject file = new SimpleJavaFileObject(URI.create("string:///Fragment.java"),
         JavaFileObject.Kind.SOURCE) {
       @Override public CharSequence getCharContent(boolean ignored) { return source; }
     };
     try {
-      JavacTask task = (JavacTask) compiler.getTask(null, null, diagnostics,
-          List.of("-proc:none"), null, List.of(file));
+      JavacTask task = JavaParse.task(diagnostics, List.of(file));
+      if (task == null) throw new java.io.IOException("The Java compiler is unavailable");
       CompilationUnitTree unit = task.parse().iterator().next();
       if (diagnostics.getDiagnostics().stream().anyMatch(d -> d.getKind() == Diagnostic.Kind.ERROR)) {
         throw new RegionStatements.UnsupportedRegionException("Incomplete Java in the "

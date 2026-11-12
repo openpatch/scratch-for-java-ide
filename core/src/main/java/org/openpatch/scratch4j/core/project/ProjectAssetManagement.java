@@ -1,5 +1,6 @@
 package org.openpatch.scratch4j.core.project;
 
+import org.openpatch.scratch4j.core.compile.JavaParse;
 import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.tree.LiteralTree;
 import com.sun.source.util.JavacTask;
@@ -9,9 +10,7 @@ import com.sun.source.util.Trees;
 import org.openpatch.scratch4j.core.io.AtomicFiles;
 import org.openpatch.scratch4j.core.io.LocalHistory;
 
-import javax.tools.JavaCompiler;
 import javax.tools.SimpleJavaFileObject;
-import javax.tools.ToolProvider;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
@@ -343,15 +342,13 @@ public final class ProjectAssetManagement {
     Map<Path, String> original = new HashMap<>();
     Map<Path, List<Span>> literals = new HashMap<>();
     List<FileUsages.Usage> manual = new ArrayList<>();
-    JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
-    if (compiler == null) throw new IOException("The Java compiler is unavailable");
     for (Path file : project.javaSources()) {
       String source = Files.readString(file);
       if (!source.contains(ref)) continue;
       original.put(file, source);
       JavaFile sourceFile = new JavaFile(file, source);
-      JavacTask task = (JavacTask) compiler.getTask(null, null, null,
-          List.of("-proc:none"), null, List.of(sourceFile));
+      JavacTask task = JavaParse.task(null, List.of(sourceFile));
+      if (task == null) throw new IOException("The Java compiler is unavailable");
       try {
         for (CompilationUnitTree unit : task.parse()) {
           SourcePositions positions = Trees.instance(task).getSourcePositions();

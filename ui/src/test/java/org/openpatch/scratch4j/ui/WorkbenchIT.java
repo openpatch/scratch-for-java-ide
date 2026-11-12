@@ -100,11 +100,12 @@ class WorkbenchIT {
         assertThat(popup).isNotNull();
         TextField field = (TextField) popup.getContent().getFirst().lookup(".quick-open-field");
         field.setText("hsh");
+        // Enter before the files are read: the file opens once they are
         press(field, KeyCode.ENTER, false);
-        assertThat(popup.isShowing()).isFalse();
       });
       settle();
       onFx(() -> {
+        assertThat(quickOpenPopup()).isNull();
         var editor = app.get().editorForTests();
         assertThat(EditorTabs.fileOf(editor.getSelectionModel().getSelectedItem()))
             .isEqualTo(hero.toAbsolutePath().normalize());

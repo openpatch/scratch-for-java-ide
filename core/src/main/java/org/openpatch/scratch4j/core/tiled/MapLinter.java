@@ -1,5 +1,6 @@
 package org.openpatch.scratch4j.core.tiled;
 
+import org.openpatch.scratch4j.core.compile.JavaParse;
 import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.tree.ExpressionTree;
 import com.sun.source.tree.IdentifierTree;
@@ -13,9 +14,7 @@ import com.sun.source.util.Trees;
 import org.openpatch.scratch4j.core.lint.DidYouMean;
 import org.openpatch.scratch4j.core.lint.DiagnosticsExplanations.Language;
 
-import javax.tools.JavaCompiler;
 import javax.tools.SimpleJavaFileObject;
-import javax.tools.ToolProvider;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
@@ -66,12 +65,13 @@ public final class MapLinter {
   }
 
   public List<Finding> lint(Path projectRoot, Path file, String source) {
-    JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
-    if (compiler == null || !source.contains("TiledMap")) {
+    if (!source.contains("TiledMap")) {
       return List.of();
     }
-    JavacTask task = (JavacTask) compiler.getTask(null, null, null, List.of(), null,
-        List.of(new Source(file, source)));
+    JavacTask task = JavaParse.task(null, List.of(new Source(file, source)));
+    if (task == null) {
+      return List.of();
+    }
     List<Finding> findings = new ArrayList<>();
     try {
       for (CompilationUnitTree unit : task.parse()) {

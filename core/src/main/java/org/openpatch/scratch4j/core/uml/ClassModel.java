@@ -1,5 +1,6 @@
 package org.openpatch.scratch4j.core.uml;
 
+import org.openpatch.scratch4j.core.compile.JavaParse;
 import com.sun.source.tree.ClassTree;
 import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.tree.MethodTree;
@@ -9,9 +10,7 @@ import com.sun.source.tree.VariableTree;
 import com.sun.source.util.JavacTask;
 
 import javax.lang.model.element.Modifier;
-import javax.tools.JavaCompiler;
 import javax.tools.SimpleJavaFileObject;
-import javax.tools.ToolProvider;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -85,13 +84,12 @@ public final class ClassModel {
   private ClassModel() {}
 
   public static Model of(List<Path> sources) throws IOException {
-    JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
     List<Source> units = new ArrayList<>();
     for (Path source : sources) {
       units.add(new Source(source, Files.readString(source, StandardCharsets.UTF_8)));
     }
-    JavacTask task = (JavacTask) compiler.getTask(null, null, d -> { }, List.of(), null,
-        units);
+    JavacTask task = JavaParse.task(d -> { }, units);
+    if (task == null) throw new IOException("The Java compiler is unavailable");
     Map<String, UmlClass> classes = new LinkedHashMap<>();
     for (CompilationUnitTree unit : task.parse()) {
       Path file = Path.of(unit.getSourceFile().toUri().getPath().replaceFirst("^/", ""));
