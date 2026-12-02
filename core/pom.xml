@@ -7,7 +7,7 @@
   <parent>
     <groupId>org.openpatch.scratch4j</groupId>
     <artifactId>scratch4j-ide</artifactId>
-    <version>0.1.0-alpha.30</version>
+    <version>0.1.0-alpha.31</version>
   </parent>
 
   <artifactId>core</artifactId>
@@ -64,6 +64,14 @@
       <groupId>org.openpatch</groupId>
       <artifactId>scratch-gamepad</artifactId>
     </dependency>
+    <dependency>
+      <groupId>org.openpatch</groupId>
+      <artifactId>scratch-actions</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.openpatch</groupId>
+      <artifactId>scratch-ui</artifactId>
+    </dependency>
     <!-- Studio's own JSON (settings, lessons, reports). Scratch for Java 6 brought Jackson along;
          7's core has none (only its save and tiled extensions use it). Same versions as the library. -->
     <dependency>
@@ -116,6 +124,20 @@
     <dependency>
       <groupId>org.openpatch</groupId>
       <artifactId>scratch-gamepad</artifactId>
+      <version>${scratch.version}</version>
+      <classifier>sources</classifier>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.openpatch</groupId>
+      <artifactId>scratch-actions</artifactId>
+      <version>${scratch.version}</version>
+      <classifier>sources</classifier>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.openpatch</groupId>
+      <artifactId>scratch-ui</artifactId>
       <version>${scratch.version}</version>
       <classifier>sources</classifier>
       <scope>test</scope>

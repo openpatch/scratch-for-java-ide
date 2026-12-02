@@ -6,7 +6,7 @@
 
   <groupId>org.openpatch.scratch4j</groupId>
   <artifactId>scratch4j-ide</artifactId>
-  <version>0.1.0-alpha.30</version>
+  <version>0.1.0-alpha.31</version>
   <packaging>pom</packaging>
 
   <name>Scratch for Java Studio</name>
@@ -25,7 +25,7 @@
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <scratch.version>7.1.1</scratch.version>
+    <scratch.version>7.2.0</scratch.version>
     <javafx.version>25</javafx.version>
     <junit.version>5.11.4</junit.version>
     <assertj.version>3.27.3</assertj.version>
@@ -84,6 +84,16 @@
       <dependency>
         <groupId>org.openpatch</groupId>
         <artifactId>scratch-gamepad</artifactId>
+        <version>${scratch.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.openpatch</groupId>
+        <artifactId>scratch-actions</artifactId>
+        <version>${scratch.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.openpatch</groupId>
+        <artifactId>scratch-ui</artifactId>
         <version>${scratch.version}</version>
       </dependency>
       <!-- UI: code editor (RichTextFX; 0.11.7 fixes the OpenJFX 25 break of

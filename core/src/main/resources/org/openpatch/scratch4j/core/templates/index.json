@@ -227,6 +227,22 @@
     ]
   },
   {
+    "id": "demo-pauseMenu",
+    "kind": "demo",
+    "title": "Pause Menu",
+    "startClass": "GemHunt",
+    "files": [
+      "GemHunt.java",
+      "GemMenu.java",
+      "GemStage.java",
+      "README.md"
+    ],
+    "requiredSheets": [
+      "platformer",
+      "tappy_plane"
+    ]
+  },
+  {
     "id": "demo-pipes",
     "kind": "demo",
     "title": "Pipes",

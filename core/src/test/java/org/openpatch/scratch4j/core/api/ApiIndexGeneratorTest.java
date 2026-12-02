@@ -33,7 +33,9 @@ class ApiIndexGeneratorTest {
         org.openpatch.scratch.save.SaveData.class,
         org.openpatch.scratch.recorder.GifRecorder.class,
         org.openpatch.scratch.drawing.Drawing.class,
-        org.openpatch.scratch.gamepad.Gamepad.class)) {
+        org.openpatch.scratch.gamepad.Gamepad.class,
+        org.openpatch.scratch.actions.Actions.class,
+        org.openpatch.scratch.ui.Button.class)) {
       Path mainJar = NewProject.classpathJar(anchor);
       Path sourcesJar = Path.of(mainJar.toString().replaceFirst("\\.jar$", "-sources.jar"));
       assertThat(sourcesJar)
