@@ -64,7 +64,12 @@ class CrossPlatformExportTest {
     assertThat(result.archive().getFileName().toString()).isEqualTo("cat-windows-x64.zip");
     assertThat(Zip.readEntry(result.archive(), "cat-windows-x64/run.bat")).isNotNull();
     assertThat(app.resolve("app/launch.args")).content()
-        .contains("-cp \"classes;.;+libs/*\"").contains("Scratch4JLauncher\nCatSketch");
+        .contains("-cp \"classes;.;+libs/*\"").contains("Scratch4JLauncher\nCatSketch")
+        .contains("\"-Dscratch4j.release=cat\"\n\"-Dscratch4j.icon=../icon.png\"\n");
+    assertThat(app.resolve("run.bat")).content()
+        .contains("\"-Dscratch4j.release=cat\" \"-Dscratch4j.icon=../icon.png\" -cp");
+    // the window's icon: Windows shows it in the taskbar (the window belongs to javaw.exe)
+    assertThat(app.resolve("icon.png")).isRegularFile();
     assertThat(app.resolve("README.txt")).content().contains("More info").contains("Run anyway");
     assertThat(app.resolve("VERSION.txt")).content().isEqualTo("cat 1.0\n");
     byte[] ico = Files.readAllBytes(app.resolve("icon.ico"));
@@ -101,6 +106,8 @@ class CrossPlatformExportTest {
     assertThat(result.archive().getFileName().toString()).isEqualTo("cat-mac-aarch64.tar.gz");
     assertThat(app.resolve("README.txt")).content().contains("Gatekeeper")
         .contains("xattr -dr com.apple.quarantine");
+    // macOS shows the bundle's icon: no window icon to pass
+    assertThat(app.resolve("app/launch.args")).content().doesNotContain("scratch4j.icon");
     assertThat(app.resolve("cat.app/Contents/Info.plist")).content()
         .contains("<key>CFBundleShortVersionString</key>").contains("<string>icon</string>");
     byte[] icns = Files.readAllBytes(app.resolve("cat.app/Contents/Resources/icon.icns"));

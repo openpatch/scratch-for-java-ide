@@ -145,13 +145,21 @@ public final class StudentExport {
     // one argument file for every launcher (java @argfile; paths relative to app/)
     // a released game: log file and crash box (Scratch for Java 7, -Dscratch4j.release)
     String release = "-Dscratch4j.release=" + project.name();
+    Path icon = iconSource(project);
+    // the window's icon (Windows' taskbar, X11); macOS takes the .app's, so it needs none
+    boolean windowIcon = icon != null && os != Os.MACOS;
+    // the game's system properties, each quoted: a line each in the argument file, one line in scripts
+    List<String> quoted = new ArrayList<>(List.of("\"" + release + "\""));
+    if (windowIcon) {
+      quoted.add("\"-Dscratch4j.icon=../icon.png\"");
+    }
+    String props = String.join(" ", quoted);
     Files.writeString(appDir.resolve("app/launch.args"), "--enable-native-access=ALL-UNNAMED\n"
         + (os == Os.MACOS ? "-XstartOnFirstThread\n" : "")
-        + "\"" + release + "\"\n"
+        + String.join("\n", quoted) + "\n"
         + "-cp \"classes" + (os == Os.WINDOWS ? ";" : ":") + "." + (os == Os.WINDOWS ? ";" : ":")
         + "+libs/*\"\norg.openpatch.scratch.Launcher\nScratch4JLauncher\n" + startStage + "\n",
         StandardCharsets.UTF_8);
-    Path icon = iconSource(project);
     String version = project.settings().appVersion == null ? "1.0" : project.settings().appVersion;
     Files.writeString(appDir.resolve("VERSION.txt"), project.name() + " " + version + "\n",
         StandardCharsets.UTF_8);
@@ -164,10 +172,10 @@ public final class StudentExport {
           #!/bin/sh
           DIR=$(cd "$(dirname "$0")" && pwd)
           cd "$DIR/app"
-          exec "$DIR/runtime/bin/java" --enable-native-access=ALL-UNNAMED "%s" \\
+          exec "$DIR/runtime/bin/java" --enable-native-access=ALL-UNNAMED %s \\
             -cp "$DIR/app/classes:$DIR/app:$DIR/app/+libs/*" \\
             org.openpatch.scratch.Launcher Scratch4JLauncher %s
-          """.formatted(release, startStage), StandardCharsets.UTF_8);
+          """.formatted(props, startStage), StandardCharsets.UTF_8);
       run.toFile().setExecutable(true);
       if (icon != null) {
         AppIcon.writePng(icon, 256, appDir.resolve("icon.png"));
@@ -179,11 +187,12 @@ public final class StudentExport {
           @echo off
           set DIR=%~dp0
           cd /d "%DIR%app"
-          "%DIR%runtime\\bin\\java.exe" --enable-native-access=ALL-UNNAMED "RELEASE" -cp "%DIR%app\\classes;%DIR%app;%DIR%app\\+libs\\*" org.openpatch.scratch.Launcher Scratch4JLauncher START_CLASS
-          """.replace("START_CLASS", startStage).replace("RELEASE", release),
+          "%DIR%runtime\\bin\\java.exe" --enable-native-access=ALL-UNNAMED PROPS -cp "%DIR%app\\classes;%DIR%app;%DIR%app\\+libs\\*" org.openpatch.scratch.Launcher Scratch4JLauncher START_CLASS
+          """.replace("START_CLASS", startStage).replace("PROPS", props),
           StandardCharsets.UTF_8); // batch % is not a format
       if (icon != null) {
         AppIcon.writeIco(icon, appDir.resolve("icon.ico"));
+        AppIcon.writePng(icon, 256, appDir.resolve("icon.png")); // the window's
       }
       // the double-clickable launcher (built by CI with mingw-w64; run.bat always works)
       try (var exe = StudentExport.class.getResourceAsStream("launcher/windows-x64.exe")) {
@@ -260,6 +269,7 @@ public final class StudentExport {
    */
   private void writeDesktopEntry(Path appDir, ScratchProject project, String version,
       boolean icon) throws IOException {
+    // the library names the window the same (X11 class, Wayland app id), so docks find this entry
     String id = project.name().replaceAll("[^A-Za-z0-9_-]", "");
     Files.writeString(appDir.resolve(project.name() + ".desktop"), """
         [Desktop Entry]
@@ -270,8 +280,9 @@ public final class StudentExport {
         Path=DIR/app
         %sTerminal=false
         Categories=Game;Education;
+        StartupWMClass=%s
         X-AppVersion=%s
-        """.formatted(project.name(), icon ? "Icon=DIR/icon.png\n" : "", version),
+        """.formatted(project.name(), icon ? "Icon=DIR/icon.png\n" : "", id, version),
         StandardCharsets.UTF_8);
     Path install = appDir.resolve("install.sh");
     Files.writeString(install, """
