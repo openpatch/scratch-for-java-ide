@@ -29,9 +29,9 @@ import java.util.regex.Pattern;
  */
 public final class WebPage {
 
-  /** Extensions that are not in the web jar (it brings the core and every other one). */
+  /** Extensions absent from older web jars. */
   private static final Pattern DESKTOP_EXTENSION =
-      Pattern.compile("org\\.openpatch\\.scratch\\.(gamepad)\\b");
+      Pattern.compile("org\\.openpatch\\.scratch\\.(actions|gamepad|ui)\\b");
 
   /** Something in the project does not work in a browser, said for a learner. */
   public static final class NotForTheWebException extends IOException {
@@ -134,8 +134,8 @@ public final class WebPage {
     for (CompilerDiagnostic d : result.errors()) {
       Matcher m = DESKTOP_EXTENSION.matcher(d.englishMessage());
       if (m.find()) {
-        throw new NotForTheWebException("The project uses the " + m.group(1)
-            + " extension, which does not work in a web page yet.", details);
+        throw new NotForTheWebException("This web export library does not include the " + m.group(1)
+            + " extension. Update Scratch for Java in the project or export a desktop app.", details);
       }
     }
     throw new IOException("The project does not compile: " + details.get(0));

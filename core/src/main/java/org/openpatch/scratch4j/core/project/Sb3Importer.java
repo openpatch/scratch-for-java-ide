@@ -300,7 +300,7 @@ public final class Sb3Importer {
         int line = offset < 0 ? 1 : (int) source.substring(0, offset).chars().filter(c -> c == '\n').count() + 1;
         tasks.add(new ScratchMigration.Task(className + "-" + issue.id(), issue.id(), issue.blockId(),
             issue.opcode(), owner, className + ".java", line, issue.message(),
-            "https://scratch4j.openpatch.org/migration#" + issue.lesson(), issue.original()));
+            "https://scratch4j.openpatch.org/coming-from-scratch/continue-a-project#" + issue.lesson(), issue.original()));
       }
       ScratchMigration.save(root, tasks);
       if (scripts.scripts() > 0) {

@@ -59,8 +59,10 @@ class WebPageTest {
 
   @Test
   void anExtensionTheWebDoesNotHaveIsNamed() throws Exception {
-    String jar = System.getProperty("scratch4j.webJar", System.getenv("SCRATCH4J_WEB_JAR"));
-    Assumptions.assumeTrue(jar != null && Files.isRegularFile(Path.of(jar)), "no web jar given");
+    Path jar = tmp.resolve("old-web.jar");
+    try (var ignored = new java.util.jar.JarOutputStream(Files.newOutputStream(jar))) {
+      // Simulate an older export jar without the gamepad package.
+    }
     NewProject.create(ProjectTemplate.CLASSES_FIRST, tmp, "game", null);
     Path root = tmp.resolve("game");
     Files.writeString(root.resolve("Saver.java"), """
@@ -68,7 +70,7 @@ class WebPageTest {
         public class Saver { Gamepad pad; }
         """);
     Path java = Path.of(System.getProperty("java.home"), "bin", "java");
-    assertThatThrownBy(() -> WebPage.export(ScratchProject.open(root), Path.of(jar), java, root.resolve("export/web")))
+    assertThatThrownBy(() -> WebPage.export(ScratchProject.open(root), jar, java, root.resolve("export/web")))
         .isInstanceOf(WebPage.NotForTheWebException.class).hasMessageContaining("gamepad extension");
   }
 

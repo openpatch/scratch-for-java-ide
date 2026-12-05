@@ -151,6 +151,17 @@ public final class LibraryJarSource {
    * getTouchingSprites, as the NRW library jar does.
    */
   public static Path webJar(LibraryFlavour flavour, Path cacheDir) throws IOException {
+    return webJar(SCRATCH_VERSION, flavour, cacheDir);
+  }
+
+  /** Exports with the project's library release when it has been updated beyond Studio's. */
+  public static Path webJar(ScratchProject project, Path cacheDir) throws IOException {
+    var status = LibraryCheck.status(project, SCRATCH_VERSION);
+    String version = status.state() == LibraryCheck.State.NEWER ? status.version() : SCRATCH_VERSION;
+    return webJar(version, LibraryFlavour.fromId(project.settings().flavour), cacheDir);
+  }
+
+  private static Path webJar(String version, LibraryFlavour flavour, Path cacheDir) throws IOException {
     boolean nrw = flavour == LibraryFlavour.NRW;
     String variable = nrw ? "SCRATCH4J_NRW_WEB_JAR" : "SCRATCH4J_WEB_JAR";
     String override = System.getenv(variable);
@@ -161,12 +172,12 @@ public final class LibraryJarSource {
       }
       throw new IOException(variable + " does not point at a file: " + override);
     }
-    String name = "scratch-" + SCRATCH_VERSION + (nrw ? "-nrw" : "") + "-web.jar";
+    String name = "scratch-" + version + (nrw ? "-nrw" : "") + "-web.jar";
     Path jar = cacheDir.resolve(name);
     if (Files.isRegularFile(jar)) {
       return jar;
     }
-    String url = "https://github.com/openpatch/scratch-for-java/releases/download/v" + SCRATCH_VERSION + "/" + name;
+    String url = "https://github.com/openpatch/scratch-for-java/releases/download/v" + version + "/" + name;
     Files.createDirectories(cacheDir);
     Path partial = jar.resolveSibling(name + ".part");
     try (InputStream in = URI.create(url).toURL().openStream()) {

@@ -38,7 +38,7 @@ final class ScratchMigrationPane extends ListView<Task> {
         Hyperlink lesson = new Hyperlink(I18n.t("migration.lesson"));
         lesson.setOnAction(e -> {
           // Imported metadata cannot launch a different URL scheme or domain.
-          if (task.lessonUrl().startsWith("https://scratch4j.openpatch.org/migration#"))
+          if (task.lessonUrl().startsWith("https://scratch4j.openpatch.org/coming-from-scratch/continue-a-project#"))
             browse.accept(task.lessonUrl());
         });
         VBox content = new VBox(6, message, new HBox(8, java, original, lesson));

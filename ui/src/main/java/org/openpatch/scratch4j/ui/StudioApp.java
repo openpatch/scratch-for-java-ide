@@ -4511,8 +4511,7 @@ public class StudioApp extends javafx.application.Application {
               .exportVsCodeZip(p, out.resolve(p.name() + "-vscode.zip"));
           case "web" -> {
             Platform.runLater(() -> setStatus(I18n.t("export.web.preparing")));
-            Path jar = LibraryJarSource.webJar(
-                org.openpatch.scratch4j.core.project.LibraryFlavour.fromId(p.settings().flavour), userLibraryCache());
+            Path jar = LibraryJarSource.webJar(p, userLibraryCache());
             Platform.runLater(() -> setStatus(I18n.t("export.running")));
             Path page = org.openpatch.scratch4j.export.WebPage.export(p, jar,
                 org.openpatch.scratch4j.runner.ProgramRuntime.java(), out.resolve(p.name() + "-web")).getParent();

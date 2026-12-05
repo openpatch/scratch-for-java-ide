@@ -57,6 +57,20 @@ class LibraryCheckTest {
   }
 
   @Test
+  void webExportUsesTheRecentlyUpdatedProjectLibrary() throws Exception {
+    org.junit.jupiter.api.Assumptions.assumeTrue(System.getenv("SCRATCH4J_WEB_JAR") == null,
+        "the override takes priority over cached web jars");
+    ScratchProject project = project("scratch-100.0.0-all.jar");
+    Path old = Files.writeString(root.resolve("scratch-" + LibraryJarSource.SCRATCH_VERSION + "-web.jar"), "old");
+    Path updated = Files.writeString(root.resolve("scratch-100.0.0-web.jar"), "updated");
+
+    assertThat(LibraryJarSource.webJar(project, root)).isEqualTo(updated);
+
+    Files.delete(root.resolve("+libs/scratch-100.0.0-all.jar"));
+    assertThat(LibraryJarSource.webJar(project, root)).isEqualTo(old);
+  }
+
+  @Test
   void nrwProjectsNeedListJavaFromTheAbiturklassen() throws Exception {
     ScratchProject project = project("scratch-5.5.0-nrw-all.jar");
     project.settings().flavour = LibraryFlavour.NRW.id();
