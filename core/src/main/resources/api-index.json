@@ -1742,6 +1742,32 @@
     "returns": null
   },
   {
+    "className": "GamepadInput",
+    "methodName": "GamepadInput",
+    "returnType": "record",
+    "params": ["int player", "int buttons", "double leftX", "double leftY", "double rightX", "double rightY", "double leftTrigger", "double rightTrigger"],
+    "summary": "One connected controller in the standard browser gamepad layout.",
+    "scratchblock": null,
+    "category": "GamepadInput",
+    "docsUrl": "https://scratch4j.openpatch.org/reference/GamepadInput/GamepadInput",
+    "description": "One connected controller in the standard browser gamepad layout. Button bits follow that layout's indices. Stick axes run from -1 to 1 (down is positive), and triggers from 0 to 1.",
+    "paramDocs": [],
+    "returns": null
+  },
+  {
+    "className": "GamepadInput",
+    "methodName": "poll",
+    "returnType": "static void",
+    "params": ["int maxPlayers", "Consumer<GamepadInput> read"],
+    "summary": "Polls mapped controllers on the window thread, in device order, with player numbers\nstarting at one.",
+    "scratchblock": null,
+    "category": "GamepadInput",
+    "docsUrl": "https://scratch4j.openpatch.org/reference/GamepadInput/poll",
+    "description": "Polls mapped controllers on the window thread, in device order, with player numbers starting at one. Use from an onInputPoll hook.",
+    "paramDocs": [],
+    "returns": null
+  },
+  {
     "className": "GamepadState",
     "methodName": "clear",
     "returnType": "void",
@@ -2076,19 +2102,6 @@
     "category": "Control",
     "docsUrl": "https://scratch4j.openpatch.org/reference/GifRecorder/stop",
     "description": "Stops recording and finishes the file.",
-    "paramDocs": [],
-    "returns": null
-  },
-  {
-    "className": "GlfwGamepadSource",
-    "methodName": "read",
-    "returnType": "void",
-    "params": ["GamepadState into"],
-    "summary": "Fills every player slot that has a controller with a known layout, in joystick-slot order.",
-    "scratchblock": null,
-    "category": "GlfwGamepadSource",
-    "docsUrl": "https://scratch4j.openpatch.org/reference/GlfwGamepadSource/read",
-    "description": "Fills every player slot that has a controller with a known layout, in joystick-slot order.",
     "paramDocs": [],
     "returns": null
   },
