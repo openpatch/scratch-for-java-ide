@@ -20,7 +20,7 @@ jobs:
           java-version: 25
       - name: Windows launcher (mingw-w64)
         run: |
-          sudo apt-get install --no-install-recommends -y gcc-mingw-w64-x86-64
+          sudo apt-get update -qq && sudo apt-get install --no-install-recommends -y gcc-mingw-w64-x86-64
           scripts/build-win-launcher.sh
       - name: Export the cat demo for every target
         run: |
@@ -86,7 +86,7 @@ jobs:
         run: |
           cd "${{ matrix.folder }}"
           if [ "$RUNNER_OS" = Linux ]; then
-            sudo apt-get install -y xvfb >/dev/null 2>&1 || true
+            sudo apt-get update -qq && sudo apt-get install -y xvfb >/dev/null 2>&1 || true
             timeout 120 xvfb-run -a ${{ matrix.start }}
           elif [ "$RUNNER_OS" = Windows ]; then
             timeout 120 cmd //c ${{ matrix.start }}

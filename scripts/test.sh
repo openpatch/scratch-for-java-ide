@@ -79,6 +79,8 @@ integration() {
   if [[ -n $lib ]]; then
     step "Release catalogs (library v$version)"
     (cd "$lib" && "${mvn[@]}" -DskipTests prepare-package -q)
+    # the catalog check reads the generated reference pages, which are not committed
+    (cd "$lib" && ./scripts/reference-docs.sh >/dev/null)
     python3 "$lib/scripts/release-catalogs.py" --check --studio .
     python3 "$lib/scripts/release-catalogs.py" --archive "$tmp/examples.zip"
     python3 scripts/sync-templates.py --artifact "$tmp/examples.zip" --check
@@ -94,8 +96,20 @@ integration() {
   if [[ -d $online_ide && -d $curriculum ]]; then
     step "Browser transfer (online-ide)"
     [[ -d $online_ide/node_modules ]] || npm --prefix "$online_ide" ci
-    (cd "$online_ide" && node scripts/test-curriculum-transfer.mjs \
-      "$curriculum/book/projekte/spielwerkstatt/checkpoints/spielwerkstatt-q-07-testen.json" "$root")
+    local checkpoint=$curriculum/book/projekte/spielwerkstatt/checkpoints/spielwerkstatt-q-07-testen.json
+    # the checkpoint pins its own library release, which the bundled cache may not hold yet
+    local jar
+    jar=$(python3 -c "import json,sys; p=json.load(open(sys.argv[1]))['settings']['scratchProject']; \
+print('scratch-' + p['libraryVersion'] + ('-nrw' if p.get('flavour') == 'nrw' else '') + '-all.jar')" "$checkpoint")
+    local bundled=${SCRATCH_TRANSFER_LIBRARIES:-$root/runner/target/bundled}
+    if [[ ! -f $bundled/$jar ]]; then
+      local version=${jar#scratch-}; version=${version%%-*}
+      mkdir -p "$bundled"
+      curl -fsSL -o "$bundled/$jar.part" \
+        "https://github.com/openpatch/scratch-for-java/releases/download/v$version/$jar"
+      mv "$bundled/$jar.part" "$bundled/$jar"
+    fi
+    (cd "$online_ide" && node scripts/test-curriculum-transfer.mjs "$checkpoint" "$root")
   else
     skip "browser transfer needs $online_ide and $curriculum"
   fi
